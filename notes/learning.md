@@ -25,3 +25,6 @@
 - Always pull first. Push rejected as "behind" → `git pull --rebase`, then push.
 - Branch = a separate line of commits.
 - Git ignores empty folders.
+
+## Math
+- Learned how to solve derivates using the chain rule.
