@@ -4,7 +4,11 @@ Learning project: a phone app that takes a position and a date and returns a ski
 
 ## Status
 
-Week 1: daily data pipeline. `src/save_daily.py` runs every day on GitHub Actions and saves that day's avalanche bulletins to `data/raw/<date>/`.
+Week 2 (23–29 Nov 2026). Latest proof tag: `week-02`.
+
+- `src/save_daily.py` runs every day on GitHub Actions and saves that day's avalanche bulletins (IT-23, SE, FR) and an Open-Meteo hourly forecast for 12 points to `data/raw/<date>/`.
+- `data/raw/` holds 11 days of daily data (2026-11-19 → 2026-11-29) plus one sample day (2026-03-01).
+- Week 2: `notebooks/week02.ipynb` downloads one winter (2024/25) of Mont-Blanc danger levels from the Météo-France archive and plots them.
 
 ## Repo layout
 
@@ -12,10 +16,17 @@ Week 1: daily data pipeline. `src/save_daily.py` runs every day on GitHub Action
 src/save_daily.py                    daily download script (run by GitHub Actions)
 .github/workflows/save_daily.yml     schedule: every day 09:47 UTC
 explore/explore.py                   messy experiments
+notebooks/week02.ipynb               one winter of Mont-Blanc danger levels, plotted
 data/raw/<date>/<region>.json        raw bulletins, kept forever
+data/raw/<date>/Open_Meteo.json      hourly forecast for the 12 points
+data/mont_blanc_2024_25.csv          Mont-Blanc danger levels 2024-11-05 → 2025-06-09 (215 days)
+data/ascent_log.csv                  my own ascents (for the pace model)
+notes/learning.md                    what I learned each week
 ```
 
-## Data source
+## Data sources
+
+### Daily bulletins
 
 EAWS bulletin mirror, no API key, daily files since 2021-01-25:
 `https://static.avalanche.report/eaws_bulletins/<DATE>/<DATE>-<REGION>.json`
@@ -23,6 +34,16 @@ EAWS bulletin mirror, no API key, daily files since 2021-01-25:
 - `<DATE>` is the day the bulletin is **valid for** (checked: the 2026-03-01 FR file has `mainDate: 2026-03-01`, published 2026-02-28 16:00).
 - Unofficial mirror, no licence file found. Raw files are saved daily in case it disappears.
 - Off-season the file simply doesn't exist (HTTP 404). The script skips it and continues.
+
+### French bulletin archive (2016–2026)
+
+Météo-France BRA archive on data.gouv.fr, Licence Ouverte 2.0:
+`https://files.data.gouv.fr/meteofrance/data/BULLETIN/BRA/YYYY/MM/DD/xml/` (also `/pdf/`)
+
+- Files are named `<Massif>_<YYYYMMDDHHMMSS>.xml`; the timestamp is the issue time, so list the folder first and take the last file (the amended bulletin).
+- Winters 2016–2026, months Nov–Jun.
+- `DATEBULLETIN` = day written, `DATEVALIDITE` = the day it is valid for (next day).
+- Danger levels are in `CARTOUCHERISQUE/RISQUE`: `RISQUE1` (below `ALTITUDE`), `RISQUE2` (above; empty if one level for all heights), `RISQUEMAXI`.
 
 ## Region IDs
 
@@ -32,7 +53,7 @@ EAWS bulletin mirror, no API key, daily files since 2021-01-25:
 | Abisko/RGN Öst | SE.json | SE-16 | same |
 | Courmayeur – Val Ferret | IT-23.json | IT-23-AO-14 | names in `IT-23.json` → `bulletins[].regions[]` |
 | Courmayeur – Val Veny | IT-23.json | IT-23-AO-22 | same |
-| Mont-Blanc | FR.json | FR-03 | `FR.json` has 36 IDs (FR-01…FR-23, FR-40, FR-41, FR-64…FR-74), no names; FR-NN matches Météo-France massif number NN (3 = Mont-Blanc, 6 = Haute-Tarentaise). Not yet verified against names. |
+| Mont-Blanc | FR.json | FR-03 | `FR.json` has 36 IDs (FR-01…FR-23, FR-40, FR-41, FR-64…FR-74), no names; FR-NN matches Météo-France massif number NN (3 = Mont-Blanc, 6 = Haute-Tarentaise). FR-03 confirmed in the archive XML (`ID="3" MASSIF="Mont-Blanc"`). |
 | Haute-Tarentaise | FR.json | FR-06 | same |
 
 Other Swedish IDs: SE-01 V. Vindelfjällen, SE-03 S. Jämtlandsfjällen, SE-07 V. Härjedalsfjällen, SE-08 Kebnekaisefjällen, SE-09 S. Lapplandsfjällen.
@@ -41,7 +62,7 @@ Other Swedish IDs: SE-01 V. Vindelfjällen, SE-03 S. Jämtlandsfjällen, SE-07 V
 | # | Point | Lat | Lon | Height |
 |---|---|---|---|---|
 | 1 | Riksgränsen station | 68.4258 | 18.1273 | 521 |
-| 2	| Riksgränsfjället (top lift)	| 68.4180	| 18.1045	| 909	|
+| 2	| Riksgränsfjället (top lift)	| 68.4180	| 18.1046	| 909	|
 | 3 | Nordalsfjället	| 68.4065	| 18.0893	| 1051 |
 | 4	| Chamonix	| 45.9231	| 6.8697	| 1035 | 
 | 5	| Plan de l'Aiguille	| 45.9016	| 6.8849	| 2317 |
