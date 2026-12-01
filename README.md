@@ -7,7 +7,7 @@ Learning project: a phone app that takes a position and a date and returns a ski
 Week 3 (30 Nov–6 Dec 2026). Latest proof tag: `week-02`.
 
 - `src/save_daily.py` runs every day on GitHub Actions and saves that day's avalanche bulletins (IT-23, SE, FR) and an Open-Meteo hourly forecast for 12 points to `data/raw/<date>/`.
-- `data/raw/` holds 12 days of daily data (2026-11-19 → 2026-11-30) plus one sample day (2026-03-01).
+- `data/raw/` holds 13 days of daily data (2026-11-19 → 2026-12-01) plus one sample day (2026-03-01).
 - Week 2: `notebooks/week02.ipynb` downloads one winter (2024/25) of Mont-Blanc danger levels from the Météo-France archive and plots them.
 
 ## Repo layout
