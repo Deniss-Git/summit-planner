@@ -4,10 +4,10 @@ Learning project: a phone app that takes a position and a date and returns a ski
 
 ## Status
 
-Stage 1 (coding practice, `practice/`). The project now runs as an ordered queue of steps instead of weekly deadlines.
+Stage 1 (coding practice, `practice/`). The project runs as an ordered queue of steps, one at a time.
 
 - `src/save_daily.py` runs every day on GitHub Actions and saves that day's avalanche bulletins (IT-23, SE, FR) and an Open-Meteo hourly forecast for 12 points to `data/raw/<date>/`.
-- `data/raw/` holds 16 days of daily data (2026-11-19 → 2026-12-04) plus one sample day (2026-03-01).
+- `data/raw/` holds 17 days of daily data (2026-11-19 → 2026-12-05) plus one sample day (2026-03-01).
 - `notebooks/week02.ipynb` downloads one winter (2024/25) of Mont-Blanc danger levels from the Météo-France archive and plots them.
 
 ## Repo layout
@@ -22,6 +22,7 @@ data/raw/<date>/Open_Meteo.json      hourly forecast for the 12 points
 data/mont_blanc_2024_25.csv          Mont-Blanc danger levels 2024-11-05 → 2025-06-09 (215 days)
 data/ascent_log.csv                  my own ascents (for the pace model)
 notes/learning.md                    what I've learned, in plain words
+CLAUDE.md                            rules for Claude sessions working in this repo
 ```
 
 ## Data sources
