@@ -28,3 +28,60 @@
 
 ## Math
 - Learned how to solve derivates using the chain rule.
+
+## 2026-12-05
+
+### Baseline and accuracy
+- Accuracy = share of days where the guess equals the real value: correct guesses ÷ all days.
+- Always guessing level 2 on Mont-Blanc 2024/25 gives 48.4%. Levels 2 and 3 cover 200 of 215 days (93%), so a model that only says "2 or 3" can look good without being smart.
+
+- `value_counts()` is already sorted, most common first, so no loop is needed to find the top value.
+
+### Files
+- A CSV is a plain-text table: one line per row, commas between columns, first line = column names. `,,` = an empty cell.
+- You can't `import` from a Jupyter notebook: `.ipynb` is JSON, and notebook variables only live in that notebook's memory. Load the CSV again in each script.
+
+### Git
+- If GitHub has a newer commit, `git pull` after committing makes a merge commit and opens `MERGE_MSG` in VS Code → just close the tab. Pulling before committing avoids it.
+- The LF→CRLF warning also shows for `.gitignore`. Harmless.
+
+## 2026-12-06
+
+### Scripts and imports
+- A file name can't start with a digit for imports: `from 01_baseline import x` is a SyntaxError. Importing a script also runs all of it → just reload the CSV in each script.
+- In a `.py` script, `df.head()` shows nothing. Only notebooks auto-display the last line → `print(df.head())`.
+- `s.head` without `()` prints the method itself, not the rows.
+- Relative paths like `data/...` are looked up from the folder you run the script from → run from the repo root.
+
+### Missing values (NaN)
+- NaN is a float meaning "missing", not the string `"NaN"`.
+- `1 == 1.0` is True, but `NaN == NaN` is False → test with `pd.isna()` / `pd.notna()`.
+- Divide only by the cases where a guess was possible.
+
+```python
+s = pd.Series([2, 3, 3])
+s.shift(1)        # NaN, 2.0, 3.0  (values move down one row, first is missing)
+```
+
+### shift, loops, indexing
+- `shift(1)` keeps the index and moves the values down one row. It shifts by row, not by date (the CSV misses 2025-02-04 and 02-05).
+- `for a, b in x, y` loops over the tuple `(x, y)`: twice, whole lists each time. To walk two lists in step, use `zip()`:
+
+```python
+for today, yday in zip(real, guess):
+    ...
+```
+
+- `for i in len(x)` fails (an int isn't iterable) → `for i in range(len(x))`.
+- On a date-indexed Series, `s[0]` gives KeyError (pandas 3 treats `[]` as a label) → `s.iloc[0]` for position.
+
+### Googling
+- Search for the tool, not the task: "python loop over two lists at the same time".
+- Test on a tiny example, then type it yourself.
+
+### Git
+- `git restore <file>` throws away local changes to a tracked file (VS Code: Discard Changes). It does nothing for untracked files.
+- Add files by name, not `git add .`, so untracked files you don't want stay out.
+
+### English
+- "number of" for countable things (number of days), "amount of" for uncountable (amount of snow).

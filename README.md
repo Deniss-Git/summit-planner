@@ -4,10 +4,13 @@ Learning project: a phone app that takes a position and a date and returns a ski
 
 ## Status
 
-Stage 1 (coding practice, `practice/`). The project runs as an ordered queue of steps, one at a time.
+Stage 1 (coding practice, `practice/`), next step: `03_metrics.py`. The project runs as an ordered queue of steps, one at a time.
 
+- Baselines on Mont-Blanc 2024/25 (the numbers a model has to beat):
+  - `practice/01_baseline.py`: always predict the most common level (2) → 48.4% accuracy (104 of 215 days).
+  - `practice/02_same_as_yesterday.py`: predict yesterday's level → 79.0% (169 of 214 comparable days).
 - `src/save_daily.py` runs every day on GitHub Actions and saves that day's avalanche bulletins (IT-23, SE, FR) and an Open-Meteo hourly forecast for 12 points to `data/raw/<date>/`.
-- `data/raw/` holds 17 days of daily data (2026-11-19 → 2026-12-05) plus one sample day (2026-03-01).
+- `data/raw/` holds 18 days of daily data (2026-11-19 → 2026-12-06) plus one sample day (2026-03-01).
 - `notebooks/week02.ipynb` downloads one winter (2024/25) of Mont-Blanc danger levels from the Météo-France archive and plots them.
 
 ## Repo layout
@@ -15,11 +18,11 @@ Stage 1 (coding practice, `practice/`). The project runs as an ordered queue of 
 ```
 src/save_daily.py                    daily download script (run by GitHub Actions)
 .github/workflows/save_daily.yml     schedule: every day 09:47 UTC
-practice/NN_name.py                  coding exercises, written from scratch
+practice/NN_name.py                  coding exercises, written from scratch (01_baseline, 02_same_as_yesterday)
 notebooks/week02.ipynb               one winter of Mont-Blanc danger levels, plotted
 data/raw/<date>/<region>.json        raw bulletins, kept forever
 data/raw/<date>/Open_Meteo.json      hourly forecast for the 12 points
-data/mont_blanc_2024_25.csv          Mont-Blanc danger levels 2024-11-05 → 2025-06-09 (215 days)
+data/mont_blanc_2024_25.csv          Mont-Blanc danger levels 2024-11-05 → 2025-06-09 (215 days; 2025-02-04/05 missing)
 data/ascent_log.csv                  my own ascents (for the pace model)
 notes/learning.md                    what I've learned, in plain words
 CLAUDE.md                            rules for Claude sessions working in this repo
