@@ -4,13 +4,14 @@ Learning project: a phone app that takes a position and a date and returns a ski
 
 ## Status
 
-Stage 1 (coding practice, `practice/`), next step: `03_metrics.py`. The project runs as an ordered queue of steps, one at a time.
+Stage 1 (coding practice, `practice/`), next step: `04_plot.py`. The project runs as an ordered queue of steps, one at a time.
 
 - Baselines on Mont-Blanc 2024/25 (the numbers a model has to beat):
   - `practice/01_baseline.py`: always predict the most common level (2) → 48.4% accuracy (104 of 215 days).
   - `practice/02_same_as_yesterday.py`: predict yesterday's level → 79.0% (169 of 214 comparable days).
+  - `practice/03_metrics.py`: one reusable `accuracy()` function that scores both baselines and counts how far off the wrong guesses are (always 2: 103 off by 1, 8 off by 2; same as yesterday: 45 off by 1, 0 off by 2).
 - `src/save_daily.py` runs every day on GitHub Actions and saves that day's avalanche bulletins (IT-23, SE, FR) and an Open-Meteo hourly forecast for 12 points to `data/raw/<date>/`.
-- `data/raw/` holds 18 days of daily data (2026-11-19 → 2026-12-06) plus one sample day (2026-03-01).
+- `data/raw/` holds 19 days of daily data (2026-11-19 → 2026-12-07) plus one sample day (2026-03-01).
 - `notebooks/week02.ipynb` downloads one winter (2024/25) of Mont-Blanc danger levels from the Météo-France archive and plots them.
 
 ## Repo layout
@@ -18,7 +19,7 @@ Stage 1 (coding practice, `practice/`), next step: `03_metrics.py`. The project 
 ```
 src/save_daily.py                    daily download script (run by GitHub Actions)
 .github/workflows/save_daily.yml     schedule: every day 09:47 UTC
-practice/NN_name.py                  coding exercises, written from scratch (01_baseline, 02_same_as_yesterday)
+practice/NN_name.py                  coding exercises, written from scratch (01_baseline, 02_same_as_yesterday, 03_metrics)
 notebooks/week02.ipynb               one winter of Mont-Blanc danger levels, plotted
 data/raw/<date>/<region>.json        raw bulletins, kept forever
 data/raw/<date>/Open_Meteo.json      hourly forecast for the 12 points

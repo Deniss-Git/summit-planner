@@ -85,3 +85,29 @@ for today, yday in zip(real, guess):
 
 ### English
 - "number of" for countable things (number of days), "amount of" for uncountable (amount of snow).
+## 2026-12-07
+
+### Functions
+- A function takes whole inputs (e.g. two Series) and returns a result. Build the predictions outside, score them inside → one function grades every baseline.
+- Variables made inside a function vanish when it ends. Only `return` gets a value out.
+- Returning several values gives a tuple → unpack on its own line, in the same order:
+
+```python
+def accuracy(prediction, actual):
+    ...
+    return share, correct, total
+
+share, correct, total = accuracy(guess, real)
+```
+
+- `f = accuracy` without `()` is the function itself, not its result ("cannot unpack non-iterable function object").
+- "missing 1 required positional argument" = you passed fewer arguments than the function takes.
+- Calculation functions return numbers; format them only when printing (a small separate function can print). A function that only prints returns `None`, so `print(f())` shows an extra `None`.
+- `:.1%` formatting only works inside f-string braces: `f"{share:.1%}"`.
+
+### pandas and loops
+- `pd.Series(2, index=real.index)` makes a Series of 2s with the same index. `value_counts()` counts levels instead.
+- `for a, b in x, y` unpacks each whole Series and crashes ("too many values to unpack") → use `zip(x, y)`.
+
+### Git
+- `git status` doesn't download anything, so "up to date" can be stale → always `git pull` first.
