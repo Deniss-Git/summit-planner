@@ -111,3 +111,37 @@ share, correct, total = accuracy(guess, real)
 
 ### Git
 - `git status` doesn't download anything, so "up to date" can be stale → always `git pull` first.
+
+## 2026-12-10
+
+### groupby
+- `groupby()` can take one label per row (e.g. something made from the index), not only a column name.
+- `index.month` gives plain numbers 1–12, so grouping by it puts January first, not November. `index.month.year` fails: numbers have no `.year`.
+- `groupby([index.year, index.month])` gives a two-level index (MultiIndex). `index.to_period("M")` gives one key like `2024-11` that sorts in time order:
+
+```python
+monthly = df["risk_max"].groupby(df.index.to_period("M"))
+print(monthly.mean())   # one average per month, Nov → Jun
+print(monthly.size())   # number of days per month
+```
+
+- Printing a groupby object shows no table. Pick a column and run a calculation (`.mean()`, `.size()`).
+- pandas prints the index name (e.g. `Month`) on its own line under the column names.
+
+### Plotting (matplotlib)
+- A plot is a chart drawn in its own window by matplotlib, not a table.
+
+```python
+import matplotlib.pyplot as plt
+plt.plot(df.index, df["risk_max"])
+plt.title("Danger level, winter 2024/25")
+plt.xlabel("Date")
+plt.ylabel("Danger level")
+plt.show()
+```
+
+- Matplotlib can't draw pandas `Period` values ("TypeError: float() argument … not 'Period'"), but it handles real dates.
+- No `import datetime` needed for pandas dates.
+
+### Tools
+- VS Code autocomplete doesn't show methods that only exist at runtime (e.g. `DatetimeIndex.to_period`). A missing suggestion doesn't mean the method doesn't exist → check the docs or `dir()`.
