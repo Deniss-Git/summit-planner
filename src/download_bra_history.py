@@ -62,7 +62,9 @@ def last_file(day_path, massif):
     html = fetch(f"{BASE}/{day_path}/xml/")
     if html is None:
         return None
-    files = sorted(set(re.findall(rf">({re.escape(massif)}_\d+\.xml)<", html.decode("utf-8", "replace"))))
+    # Names are "Mont-Blanc_..." since late 2023 and "MONT-BLANC_..." before -> ignore case
+    files = set(re.findall(rf">({re.escape(massif)}_\d+\.xml)<", html.decode("utf-8", "replace"), re.IGNORECASE))
+    files = sorted(files, key=lambda f: f.split("_")[-1])   # sort by issue timestamp
     return files[-1] if files else None
 
 
