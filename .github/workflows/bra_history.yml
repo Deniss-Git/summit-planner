@@ -1,0 +1,32 @@
+name: Download bulletin history (Model A labels)
+
+on:
+  workflow_dispatch:         # manual only: rebuilds data/mont_blanc_bra.csv from the archive
+
+permissions:
+  contents: write
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Get the repo
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download Mont-Blanc bulletins
+        run: python -u src/download_bra_history.py
+
+      - name: Commit CSV + raw archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/mont_blanc_bra.csv data/bra_xml/mont_blanc_xml.tar.xz
+          git diff --staged --quiet || git commit -m "Bulletin history $(date -u +%F)"
+          git pull --rebase
+          git push
