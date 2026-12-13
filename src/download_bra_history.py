@@ -18,6 +18,7 @@ downloads to a storage host that Claude's chat shell can't reach.
 
 import csv
 import datetime
+import io
 import os
 import re
 import tarfile
@@ -85,13 +86,30 @@ def get_bulletin(day_path, massif, save_dir=None):
     return name, ET.fromstring(data)
 
 
+def slim(root):
+    """Drop embedded images (long base64 text) so the raw archive stays small."""
+    for el in root.iter():
+        if el.text and len(el.text) > 2000 and " " not in el.text.strip()[:2000]:
+            el.text = ""
+    return ET.tostring(root, encoding="utf-8")
+
+
+def head_element(root):
+    """The element that carries DATEVALIDITE (the root in new files, maybe nested in old)."""
+    if root.get("DATEVALIDITE") is not None:
+        return root
+    found = root.find(".//*[@DATEVALIDITE]")
+    return found if found is not None else root
+
+
 def to_row(name, root):
     """Flatten one bulletin into a dict. Keeps every attribute of the danger block."""
     risque = root.find(".//CARTOUCHERISQUE/RISQUE")
+    head = head_element(root)
     row = {
-        "valid_date": (root.get("DATEVALIDITE") or "")[:10],
-        "issued": root.get("DATEBULLETIN"),
-        "amendment": root.get("AMENDEMENT"),
+        "valid_date": (head.get("DATEVALIDITE") or "")[:10],
+        "issued": head.get("DATEBULLETIN"),
+        "amendment": head.get("AMENDEMENT"),
         "risk_low": risque.get("RISQUE1") if risque is not None else None,
         "risk_high": risque.get("RISQUE2") if risque is not None else None,
         "altitude": risque.get("ALTITUDE") if risque is not None else None,
@@ -126,6 +144,13 @@ def main():
         results = list(pool.map(lambda d: get_bulletin(d, MASSIF, RAW_DIR), days))
 
     rows = [to_row(*r) for r in results if r is not None]
+    old = next((r for r in results if r and r[0].startswith("MONT-BLANC_2016")), None)
+    if old:   # show the structure of one old file in the log
+        name, root = old
+        print("OLD FILE", name, root.tag, dict(root.attrib))
+        for el in list(root.iter())[:40]:
+            print("  OLD", el.tag, dict(el.attrib) if len(str(el.attrib)) < 400 else "(long)")
+    print("rows without valid_date:", sum(1 for r in rows if not r["valid_date"]))
     # Same valid date from two folders -> keep the one issued last
     by_date = {}
     for row in rows:
@@ -147,7 +172,11 @@ def main():
 
     with tarfile.open(TAR_OUT, "w:xz") as tar:
         for name in sorted(os.listdir(RAW_DIR)):
-            tar.add(os.path.join(RAW_DIR, name), arcname=name)
+            with open(os.path.join(RAW_DIR, name), "rb") as f:
+                data = slim(ET.fromstring(f.read()))
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
     print(f"Saved {TAR_OUT} ({os.path.getsize(TAR_OUT) / 1e6:.1f} MB)")
 
     # Cross-check FR-06: Haute-Tarentaise for days we saved FR.json
