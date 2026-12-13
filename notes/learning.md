@@ -163,6 +163,7 @@ def f(x):
 
 ### Loops
 - Clever one-line prints hide bugs; a plain `for` loop is easier to read and debug.
+- Rounding to whole numbers when comparing results hides real differences (−5.99991 prints as −6). Show a few decimals: `print(f"{result:.4f}")`.
 - `zip(a, b)` pairs items from two lists by position:
 
 ```python
