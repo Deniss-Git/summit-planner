@@ -1,0 +1,6 @@
+# Packages for practice/ and notebooks/ (src/ scripts use only the standard library)
+pandas
+matplotlib
+numpy
+requests
+ipykernel

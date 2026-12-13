@@ -17,32 +17,27 @@ print(open_meteo_url)
 
 os.makedirs(folder, exist_ok = True)
 
+def save(url, where_to_save, label):
+    """Download url to where_to_save unless it exists. Returns False only if the download failed."""
+    if os.path.exists(where_to_save):
+        print(f"{label} skipped")
+        return True
+    try:
+        urllib.request.urlretrieve(url=url, filename=where_to_save)
+        print(f"{label} saved")
+        return True
+    except Exception as e:
+        print(f"{label} failed: {e}")
+        return False
+
+
 for r in regions:
     url = f"https://static.avalanche.report/eaws_bulletins/{today}/{today}-{r}.json"
-    where_to_save = f"{folder}/{r}.json"
-
-    if os.path.exists(where_to_save):
-        print(f"{r} skipped")
-
-    else:
-        try:
-            urllib.request.urlretrieve(url = url, filename=where_to_save)
-            print(f"{r} Saved")
-
-        except Exception as e:
-            print(f"{r} failed: {e}")
-            fail_count += 1
-
-if os.path.exists(f"{folder}/Open_Meteo.json"):
-        print("OM skipped")
-else:
-    try:
-        urllib.request.urlretrieve(url = open_meteo_url, filename= f"{folder}/Open_Meteo.json")
-        print("Open meteo Saved")
-
-    except Exception as e:
-        print(f"OM failed: {e}")
+    if not save(url, f"{folder}/{r}.json", r):
         fail_count += 1
 
-if fail_count == len(regions) +1:
+if not save(open_meteo_url, f"{folder}/Open_Meteo.json", "Open-Meteo"):
+    fail_count += 1
+
+if fail_count == len(regions) + 1:
     sys.exit(1)
