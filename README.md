@@ -4,7 +4,7 @@ Learning project: a phone app that takes a position and a date and returns a ski
 
 ## Status
 
-Stage 1 (coding practice, `practice/`), next step: `05_derivative.py`. The project runs as an ordered queue of steps, one at a time.
+Stage 1 (coding practice, `practice/`), current step: `05_derivative.py` (numerical derivative, in progress). The project runs as an ordered queue of steps, one at a time.
 
 - Baselines on Mont-Blanc 2024/25 (the numbers a model has to beat):
   - `practice/01_baseline.py`: always predict the most common level (2) → 48.4% accuracy (104 of 215 days).
@@ -27,7 +27,7 @@ src/download_weather_history.py      forecast vs actual weather since 2024 → d
 .github/workflows/save_daily.yml     schedule: every day 09:47 UTC + backup run 16:17 UTC
 .github/workflows/bra_history.yml    manual: rebuild the bulletin table
 .github/workflows/weather_history.yml manual: rebuild the weather table
-practice/NN_name.py                  coding exercises, written from scratch (01_baseline … 04_plot)
+practice/NN_name.py                  coding exercises, written from scratch (01_baseline … 05_derivative)
 notebooks/week02.ipynb               one winter of Mont-Blanc danger levels, plotted
 data/raw/<date>/<region>.json        raw bulletins, kept forever
 data/raw/<date>/Open_Meteo.json      hourly forecast for the 12 points
