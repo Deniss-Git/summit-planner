@@ -3,6 +3,7 @@ name: Save daily bulletins
 on:
   schedule:
     - cron: "47 9 * * *"   # every day 09:47 UTC = 10:47 Stockholm (winter time)
+    - cron: "17 16 * * *"  # backup run 16:17 UTC; GitHub often fires late or skips, existing files are skipped
   workflow_dispatch:         # adds a "Run workflow" button for manual runs
 
 permissions:
