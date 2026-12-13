@@ -11,21 +11,32 @@ Stage 1 (coding practice, `practice/`), next step: `05_derivative.py`. The proje
   - `practice/02_same_as_yesterday.py`: predict yesterday's level → 79.0% (169 of 214 comparable days).
   - `practice/03_metrics.py`: one reusable `accuracy()` function that scores both baselines and counts how far off the wrong guesses are (always 2: 103 off by 1, 8 off by 2; same as yesterday: 45 off by 1, 0 off by 2).
 - `practice/04_plot.py`: monthly average danger level and day count per month (pandas `groupby`), plus a line chart of `risk_max` over the winter (matplotlib).
-- `src/save_daily.py` runs every day on GitHub Actions and saves that day's avalanche bulletins (IT-23, SE, FR) and an Open-Meteo hourly forecast for 12 points to `data/raw/<date>/`.
-- `data/raw/` holds 21 days of daily data (2026-11-19 → 2026-12-10; 2026-12-09 missing because the scheduled run skipped) plus one sample day (2026-03-01). GitHub often starts the scheduled run hours late.
+- `src/save_daily.py` runs every day on GitHub Actions and saves that day's avalanche bulletins (IT-23, SE, FR) and an Open-Meteo hourly forecast for 12 points to `data/raw/<date>/`. GitHub often starts scheduled runs hours late or skips them, so there is a second (backup) run each afternoon; files that already exist are skipped.
+- `data/raw/` holds 25 days of daily data (2026-11-19 → 2026-12-13, none missing) plus one sample day (2026-03-01).
+- Training data, prepared once by separate GitHub Actions workflows (run by hand):
+  - `data/mont_blanc_bra.csv`: every Mont-Blanc bulletin since March 2016 (2,201 days, 1,795 with a danger level). The answer key for the avalanche model; its label is `risk_max`, the highest danger level of the day.
+  - `data/weather_history.csv`: for 12 points, hour by hour since Jan 2024, the forecast made 24 h earlier next to what actually happened (ERA5 reanalysis). Training data for the weather-correction model.
 - `notebooks/week02.ipynb` downloads one winter (2024/25) of Mont-Blanc danger levels from the Météo-France archive and plots them.
 
 ## Repo layout
 
 ```
 src/save_daily.py                    daily download script (run by GitHub Actions)
-.github/workflows/save_daily.yml     schedule: every day 09:47 UTC
+src/download_bra_history.py          all Mont-Blanc bulletins since 2016 → data/mont_blanc_bra.csv
+src/download_weather_history.py      forecast vs actual weather since 2024 → data/weather_history.csv
+.github/workflows/save_daily.yml     schedule: every day 09:47 UTC + backup run 16:17 UTC
+.github/workflows/bra_history.yml    manual: rebuild the bulletin table
+.github/workflows/weather_history.yml manual: rebuild the weather table
 practice/NN_name.py                  coding exercises, written from scratch (01_baseline … 04_plot)
 notebooks/week02.ipynb               one winter of Mont-Blanc danger levels, plotted
 data/raw/<date>/<region>.json        raw bulletins, kept forever
 data/raw/<date>/Open_Meteo.json      hourly forecast for the 12 points
 data/mont_blanc_2024_25.csv          Mont-Blanc danger levels 2024-11-05 → 2025-06-09 (215 days; 2025-02-04/05 missing)
+data/mont_blanc_bra.csv              Mont-Blanc bulletins 2016-03-11 → today, one row per day (danger levels, aspects, comments)
+data/bra_xml/mont_blanc_xml.tar.xz   the raw bulletin XML files, compressed (embedded images removed)
+data/weather_history.csv             12 points × every hour since 2024-01-01: forecast (24 h ahead) vs actual
 data/ascent_log.csv                  my own ascents (for the pace model)
+requirements.txt                     Python packages for practice/ and notebooks/
 notes/learning.md                    what I've learned, in plain words
 CLAUDE.md                            rules for Claude sessions working in this repo
 ```
@@ -47,9 +58,14 @@ Météo-France BRA archive on data.gouv.fr, Licence Ouverte 2.0:
 `https://files.data.gouv.fr/meteofrance/data/BULLETIN/BRA/YYYY/MM/DD/xml/` (also `/pdf/`)
 
 - Files are named `<Massif>_<YYYYMMDDHHMMSS>.xml`; the timestamp is the issue time, so list the folder first and take the last file (the amended bulletin).
-- Winters 2016–2026, months Nov–Jun.
-- `DATEBULLETIN` = day written, `DATEVALIDITE` = the day it is valid for (next day).
-- Danger levels are in `CARTOUCHERISQUE/RISQUE`: `RISQUE1` (below `ALTITUDE`), `RISQUE2` (above; empty if one level for all heights), `RISQUEMAXI`.
+- Starts March 2016, winter months only. Before ~autumn 2023 the files are named `MONT-BLANC_…` (upper case).
+- `DATEBULLETIN` = day written, `DATEVALIDITE` = the day it is valid for (next day). 2016 files only have `DATEECHEANCE` (same day).
+- Danger levels are in `CARTOUCHERISQUE/RISQUE`: `RISQUE1` (below `ALTITUDE`), `RISQUE2` (above; empty if one level for all heights), `EVOLURISQUE1/2` (the level it changes to during the day), `RISQUEMAXI` = the highest of these four (true in all 1,796 full bulletins).
+- Early and late season of winters 2016/17–2020/21 only got "reduced information" bulletins with no danger level (`RISQUEMAXI="/"`); those days have an empty label in the table.
+
+### Weather history
+
+Open-Meteo, CC BY 4.0, no API key. Forecast = Previous Runs API (`*_previous_day1`, predicted 24 h before), actual = Historical Weather API (ERA5 reanalysis, a ~25 km grid, so at summits it is itself a model, not a measurement).
 
 ## Region IDs
 
@@ -59,7 +75,7 @@ Météo-France BRA archive on data.gouv.fr, Licence Ouverte 2.0:
 | Abisko/RGN Öst | SE.json | SE-16 | same |
 | Courmayeur – Val Ferret | IT-23.json | IT-23-AO-14 | names in `IT-23.json` → `bulletins[].regions[]` |
 | Courmayeur – Val Veny | IT-23.json | IT-23-AO-22 | same |
-| Mont-Blanc | FR.json | FR-03 | `FR.json` has 36 IDs (FR-01…FR-23, FR-40, FR-41, FR-64…FR-74), no names; FR-NN matches Météo-France massif number NN (3 = Mont-Blanc, 6 = Haute-Tarentaise). FR-03 confirmed in the archive XML (`ID="3" MASSIF="Mont-Blanc"`). |
+| Mont-Blanc | FR.json | FR-03 | `FR.json` has 36 IDs (FR-01…FR-23, FR-40, FR-41, FR-64…FR-74), no names; FR-NN matches Météo-France massif number NN (3 = Mont-Blanc, 6 = Haute-Tarentaise). FR-03 confirmed in the archive XML (`ID="3" MASSIF="Mont-Blanc"`); FR-06 confirmed against the archive (same levels and altitude split every day, Nov–Dec 2026). |
 | Haute-Tarentaise | FR.json | FR-06 | same |
 
 Other Swedish IDs: SE-01 V. Vindelfjällen, SE-03 S. Jämtlandsfjällen, SE-07 V. Härjedalsfjällen, SE-08 Kebnekaisefjällen, SE-09 S. Lapplandsfjällen.

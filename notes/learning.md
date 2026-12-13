@@ -145,3 +145,29 @@ plt.show()
 
 ### Tools
 - VS Code autocomplete doesn't show methods that only exist at runtime (e.g. `DatetimeIndex.to_period`). A missing suggestion doesn't mean the method doesn't exist → check the docs or `dir()`.
+
+## 2026-12-13
+
+### Numerical derivative (05)
+- The slope of `f` at `x` ≈ `(f(x + h) - f(x)) / h` for a tiny `h`. Plain Python, no imports needed (Karpathy imports `math`, `numpy`, `matplotlib` only for plotting; `%matplotlib inline` works only in notebooks, in a `.py` use `plt.show()`).
+- The function you pass in must be a real Python function, not a maths expression. Write `3*x`, not `3x`, and powers with `**` (`^` is bitwise XOR):
+
+```python
+def f(x):
+    return (3*x + 2)**2
+```
+
+### `f` vs `f()`
+- `f` is the function itself (the machine). `f(2)` runs it with 2 and gives back a number (64). `f()` runs it with no input → error, because `f` needs an `x`.
+- `derivative(f, 2)` passes the machine, so `derivative` can run it at `x` and at `x + h` itself. `derivative(f(), 2)` crashes ("missing 1 required positional argument").
+
+### Loops
+- Clever one-line prints hide bugs; a plain `for` loop is easier to read and debug.
+- `zip(a, b)` pairs items from two lists by position:
+
+```python
+for month, avg in zip(["Dec", "Jan"], [2.77, 3.00]):
+    print(month, avg)
+```
+
+Video for zip: Corey Schafer, "10 Python Tips and Tricks For Writing Better Code", Zip chapter 8:52–13:02: https://www.youtube.com/watch?v=C-gEQdGVXbk&t=532s
