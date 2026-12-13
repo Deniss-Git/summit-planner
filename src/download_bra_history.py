@@ -107,7 +107,8 @@ def to_row(name, root):
     risque = root.find(".//CARTOUCHERISQUE/RISQUE")
     head = head_element(root)
     row = {
-        "valid_date": (head.get("DATEVALIDITE") or "")[:10],
+        # DATEVALIDITE = day the bulletin is valid for; 2016 files only have DATEECHEANCE (same day)
+        "valid_date": (head.get("DATEVALIDITE") or root.get("DATEECHEANCE") or "")[:10],
         "issued": head.get("DATEBULLETIN"),
         "amendment": head.get("AMENDEMENT"),
         "risk_low": risque.get("RISQUE1") if risque is not None else None,
@@ -122,6 +123,11 @@ def to_row(name, root):
             key = f"risque_{k.lower()}"
             if k not in ("RISQUE1", "RISQUE2", "ALTITUDE", "RISQUEMAXI", "RISQUEMAXIJ2"):
                 row[key] = v
+    # Danger levels must be 1-5. "Reduced information" bulletins (early/late season 2016-2021)
+    # have RISQUE1="-1" and RISQUEMAXI="/" -> leave empty (no label that day).
+    for key in ("risk_low", "risk_high", "risk_max", "risk_max_j2"):
+        if row[key] not in ("1", "2", "3", "4", "5"):
+            row[key] = ""
     pente = root.find(".//CARTOUCHERISQUE/PENTE")
     if pente is not None:    # steep-slope aspects flagged as most dangerous
         for k, v in pente.attrib.items():
@@ -144,12 +150,6 @@ def main():
         results = list(pool.map(lambda d: get_bulletin(d, MASSIF, RAW_DIR), days))
 
     rows = [to_row(*r) for r in results if r is not None]
-    old = next((r for r in results if r and r[0].startswith("MONT-BLANC_2016")), None)
-    if old:   # show the structure of one old file in the log
-        name, root = old
-        print("OLD FILE", name, root.tag, dict(root.attrib))
-        for el in list(root.iter())[:40]:
-            print("  OLD", el.tag, dict(el.attrib) if len(str(el.attrib)) < 400 else "(long)")
     print("rows without valid_date:", sum(1 for r in rows if not r["valid_date"]))
     # Same valid date from two folders -> keep the one issued last
     by_date = {}
