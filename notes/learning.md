@@ -172,3 +172,19 @@ for month, avg in zip(["Dec", "Jan"], [2.77, 3.00]):
 ```
 
 Video for zip: Corey Schafer, "10 Python Tips and Tricks For Writing Better Code", Zip chapter 8:52–13:02: https://www.youtube.com/watch?v=C-gEQdGVXbk&t=532s
+
+## 2026-12-16
+
+### Choosing `h` for the numerical derivative (05)
+- `h` too big → you measure the average slope over the whole step, not the slope at `x`. With `h = 1` on `(3x+2)**2` the answer is off by exactly 9.
+- `h` too small → floats only keep ~16 digits. `f(x+h) - f(x)` leaves mostly rounding garbage, and dividing by a tiny `h` blows it up. With `h = 1e-12` the answer is off by up to ~0.004.
+- `h ≈ 1e-5` balances both. Same kind of trade-off as the learning rate in gradient descent: too big overshoots, too small has other problems.
+- Give `h` a default instead of a global, so you can still try other values:
+
+```python
+def derivative(f, x, h=1e-5):
+    return (f(x + h) - f(x)) / h
+
+derivative(f, 2)         # uses h = 1e-5
+derivative(f, 2, h=1)    # try a bigger step
+```

@@ -4,7 +4,7 @@ Learning project: a phone app that takes a position and a date and returns a ski
 
 ## Status
 
-Stage 1 (coding practice, `practice/`), current step: `05_derivative.py` (numerical derivative, in progress). The project runs as an ordered queue of steps, one at a time.
+Stage 1 (coding practice, `practice/`), current step: `05_derivative.py` (numerical derivative; `h` is now a parameter with default `1e-5`, almost done), next `06_gradient_descent.py`. The project runs as an ordered queue of steps, one at a time.
 
 - Baselines on Mont-Blanc 2024/25 (the numbers a model has to beat):
   - `practice/01_baseline.py`: always predict the most common level (2) → 48.4% accuracy (104 of 215 days).
@@ -12,7 +12,7 @@ Stage 1 (coding practice, `practice/`), current step: `05_derivative.py` (numeri
   - `practice/03_metrics.py`: one reusable `accuracy()` function that scores both baselines and counts how far off the wrong guesses are (always 2: 103 off by 1, 8 off by 2; same as yesterday: 45 off by 1, 0 off by 2).
 - `practice/04_plot.py`: monthly average danger level and day count per month (pandas `groupby`), plus a line chart of `risk_max` over the winter (matplotlib).
 - `src/save_daily.py` runs every day on GitHub Actions and saves that day's avalanche bulletins (IT-23, SE, FR) and an Open-Meteo hourly forecast for 12 points to `data/raw/<date>/`. GitHub often starts scheduled runs hours late or skips them, so there is a second (backup) run each afternoon; files that already exist are skipped.
-- `data/raw/` holds 25 days of daily data (2026-11-19 → 2026-12-13, none missing) plus one sample day (2026-03-01).
+- `data/raw/` holds 28 days of daily data (2026-11-19 → 2026-12-16, none missing) plus one sample day (2026-03-01). Swedish bulletins (`SE.json`) are saved again since 2026-12-16; Riksgränsen (SE-15/16) isn't assessed yet this season.
 - Training data, prepared once by separate GitHub Actions workflows (run by hand):
   - `data/mont_blanc_bra.csv`: every Mont-Blanc bulletin since March 2016 (2,201 days, 1,795 with a danger level). The answer key for the avalanche model; its label is `risk_max`, the highest danger level of the day.
   - `data/weather_history.csv`: for 12 points, hour by hour since Jan 2024, the forecast made 24 h earlier next to what actually happened (ERA5 reanalysis). Training data for the weather-correction model.
