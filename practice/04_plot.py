@@ -10,7 +10,7 @@ bulletins = pd.read_csv("data/mont_blanc_2024_25.csv", index_col="valid_date", p
 bulletins_monthly_grp = bulletins.groupby(bulletins.index.to_period("M"))
 
 #Get the mean value for the risk and count all the valid days and put them inside new df.
-risk_mean = bulletins_monthly_grp["risk_max"].mean().round(2)
+risk_mean = bulletins_monthly_grp["risk_max"].mean()
 amount_days = bulletins_monthly_grp.size()
 
 winter_summary = pd.concat([risk_mean, amount_days], axis="columns").rename(columns={"risk_max":"Avg", 0:"Days"})
