@@ -188,3 +188,33 @@ def derivative(f, x, h=1e-5):
 derivative(f, 2)         # uses h = 1e-5
 derivative(f, 2, h=1)    # try a bigger step
 ```
+
+## 2026-12-19
+
+### Gradient descent (06)
+- The learning rate is **not** the step size. The step is `learning_rate × slope`. Near the minimum the slope gets small, so the steps shrink by themselves.
+
+```python
+x -= learning_rate * slope   # one line works on both sides of the minimum
+```
+
+- Too big a learning rate overshoots the minimum and lands farther away, where the slope is steeper. The next jump is bigger again, so each jump grows (exponentially) → it diverges. In 06: lr 0.01 from x = 5 or −5 → −0.6667; lr 0.1 still converges while bouncing; lr 0.12 goes 5 → −7.24 → 6.96 → −9.51 …
+
+### Fitting a line, y = wx + b (07)
+- Two knobs (w, b) → two slopes. A **partial derivative** (symbol ∂) is the slope when you change only one knob and keep the other fixed.
+- Compute **both** slopes first, then change both knobs. If you update w first, the slope for b is measured at the wrong place.
+- MSE (mean squared error) is never negative, but its slope can be. The sign of the slope tells you which way to move.
+- Same `h` lesson as 05: with `h = 0.001` the fit stayed visibly off (w 1.9980, b 1.0055); `h = 1e-5` gives w 2.0000, b 1.0001.
+- In training the data (x, y) is fixed and the knobs (w, b) are the variables. You can take the derivative with respect to any letter you choose, even one that looks like a "constant" (m in y = kx + m).
+- Chain rule with a bracket of several terms: (block)² → 2 · block · (slope of block). For one point, error = wx + b − y:
+  - ∂/∂w of error² = 2 · error · x
+  - ∂/∂b of error² = 2 · error
+- Each point has its own slope. The MSE slope = average of the per-point slopes (sum them, then divide by the number of points):
+
+```python
+slope_w = 0
+for x, y in zip(points_x, points_y):
+    error = w*x + b - y
+    slope_w += 2 * error * x
+slope_w /= len(points_x)
+```
