@@ -4,16 +4,16 @@ Learning project: a phone app that takes a position and a date and returns a ski
 
 ## Status
 
-Stage 1 (coding practice, `practice/`), current step: `07_fit_line.py` (fit a line with gradient descent; works with numerical slopes, next: exact slope formulas, then NumPy), next `08_fit_real.py` (the same on real weather data). The project runs as an ordered queue of steps, one at a time.
+Stage 1 (coding practice, `practice/`), current step: `07_fit_line.py` (fit a line with gradient descent; exact slope formulas done, next: the same with NumPy), next `08_fit_real.py` (the same on real weather data). The project runs as an ordered queue of steps, one at a time.
 
 - Baselines on Mont-Blanc 2024/25 (the numbers a model has to beat):
-  - `practice/01_baseline.py`: always predict the most common level (2) → 48.4% accuracy (104 of 215 days).
-  - `practice/02_same_as_yesterday.py`: predict yesterday's level → 79.0% (169 of 214 comparable days).
-  - `practice/03_metrics.py`: one reusable `accuracy()` function that scores both baselines and counts how far off the wrong guesses are (always 2: 103 off by 1, 8 off by 2; same as yesterday: 45 off by 1, 0 off by 2).
-- `practice/04_plot.py`: monthly average danger level and day count per month (pandas `groupby`), plus a line chart of `risk_max` over the winter (matplotlib).
-- `practice/05_derivative.py`: numerical derivative `(f(x + h) - f(x)) / h`, checked against (3x+2)² by hand; `h` defaults to `1e-5`.
-- `practice/06_gradient_descent.py`: finds the minimum of a 1-variable function with gradient descent (learning rate 0.01 converges to −0.6667 from both sides; 0.12 diverges).
-- `practice/07_fit_line.py`: fits y = wx + b to made-up points (y = 2x + 1) by gradient descent on the mean squared error → w 2.0000, b 1.0001.
+  - `practice/stage1/01_baseline.py`: always predict the most common level (2) → 48.4% accuracy (104 of 215 days).
+  - `practice/stage1/02_same_as_yesterday.py`: predict yesterday's level → 79.0% (169 of 214 comparable days).
+  - `practice/stage1/03_metrics.py`: one reusable `accuracy()` function that scores both baselines and counts how far off the wrong guesses are (always 2: 103 off by 1, 8 off by 2; same as yesterday: 45 off by 1, 0 off by 2).
+- `practice/stage1/04_plot.py`: monthly average danger level and day count per month (pandas `groupby`), plus a line chart of `risk_max` over the winter (matplotlib).
+- `practice/stage1/05_derivative.py`: numerical derivative `(f(x + h) - f(x)) / h`, checked against (3x+2)² by hand; `h` defaults to `1e-5`.
+- `practice/stage1/06_gradient_descent.py`: finds the minimum of a 1-variable function with gradient descent (learning rate 0.01 converges to −0.6667 from both sides; 0.12 diverges).
+- `practice/stage1/07_fit_line.py`: fits y = wx + b to made-up points (y = 2x + 1) by gradient descent on the mean squared error, using partial derivatives he worked out by hand (∂/∂w = 2·error·x, ∂/∂b = 2·error) → w 2.0000, b 1.0000.
 - `src/save_daily.py` runs every day on GitHub Actions and saves that day's avalanche bulletins (IT-23, SE, FR) and an Open-Meteo hourly forecast for 12 points to `data/raw/<date>/`. GitHub often starts scheduled runs hours late or skips them, so there is a second (backup) run each afternoon; files that already exist are skipped.
 - `data/raw/` holds 31 days of daily data (2026-11-19 → 2026-12-19, none missing) plus one sample day (2026-03-01). Swedish bulletins (`SE.json`) are saved again since 2026-12-16; Riksgränsen (SE-15/16) isn't assessed yet this season.
 - Training data, prepared once by separate GitHub Actions workflows (run by hand):
@@ -30,7 +30,7 @@ src/download_weather_history.py      forecast vs actual weather since 2024 → d
 .github/workflows/save_daily.yml     schedule: every day 09:47 UTC + backup run 16:17 UTC
 .github/workflows/bra_history.yml    manual: rebuild the bulletin table
 .github/workflows/weather_history.yml manual: rebuild the weather table
-practice/NN_name.py                  coding exercises, written from scratch (01_baseline … 07_fit_line)
+practice/stage1/NN_name.py           Stage 1 coding exercises, written from scratch (01_baseline … 07_fit_line)
 notebooks/week02.ipynb               one winter of Mont-Blanc danger levels, plotted
 data/raw/<date>/<region>.json        raw bulletins, kept forever
 data/raw/<date>/Open_Meteo.json      hourly forecast for the 12 points
