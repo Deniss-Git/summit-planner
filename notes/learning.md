@@ -218,3 +218,34 @@ for x, y in zip(points_x, points_y):
     slope_w += 2 * error * x
 slope_w /= len(points_x)
 ```
+
+## 2026-12-21
+
+### Exact slopes (07)
+- Floats almost never land on exactly 0, so never test them with `== 0`. In 07 the slopes never hit 0, so an early-stop `if slope == 0: break` never fired in 1000 rounds. If you need a stop rule, use "small enough": `abs(slope) < 1e-9`.
+- "Skip the update if the slope is 0" is useless: `w -= lr * 0` already changes nothing.
+
+### NumPy (07b)
+- A NumPy array does maths on every item at once, no loop needed:
+
+```python
+import numpy as np
+xs = np.array([1, 2, 3])
+ys = np.array([3, 5, 7])
+errors = w*xs + b - ys            # all errors in one line
+slope_w = np.mean(2 * errors * xs)
+slope_b = np.mean(2 * errors)
+```
+
+- Speed: on 308,448 rows one slopes pass took ≈ 32 ms with a loop vs ≈ 1.7 ms with NumPy → 1000 rounds ≈ 32 s vs ≈ 1.7 s (~18× faster).
+- A variable stores a **value**, not a formula. Computing `error = mse(w, b)` once before the training loop keeps the old number (07b printed 57); call `mse(w, b)` again after training to see the new score.
+
+### Why square the errors (MSE)
+- Squaring stops + and − errors from cancelling each other out.
+- It punishes big misses much more than small ones (off by 3 → 9, off by 1 → 1).
+- It gives a smooth U-shape whose slope shrinks near the bottom, so gradient descent slows down by itself. `abs()` gives a V: the slope stays the same size right up to the minimum.
+- Training only needs the slopes. MSE is the score you report, e.g. to compare the model with the raw forecast on training data and on data it never saw (08).
+
+### Git / VS Code
+- `git restore <file>` has no undo: the uncommitted changes are gone.
+- After a pull moves files, the old VS Code tabs turn red (file gone). Close them with "Don't Save", or you'd write the old file back.
