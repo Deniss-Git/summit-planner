@@ -23,7 +23,7 @@ Stage 1 (coding practice, `practice/`) is done. Next: Stage 2, the first weather
   | Unseen (2026) | 8.84 | 7.27 (−18%) |
 
 - `src/save_daily.py` runs every day on GitHub Actions and saves that day's avalanche bulletins (IT-23, SE, FR) and an Open-Meteo hourly forecast for 12 points to `data/raw/<date>/`. GitHub often starts scheduled runs hours late or skips them, so there is a second (backup) run each afternoon; files that already exist are skipped.
-- `data/raw/` holds 33 days of daily data (2026-11-19 → 2026-12-21, none missing) plus one sample day (2026-03-01). Swedish bulletins (`SE.json`) are saved again since 2026-12-16; Riksgränsen (SE-15/16) isn't assessed yet this season.
+- `data/raw/` holds 35 days of daily data (2026-11-19 → 2026-12-23, none missing) plus one sample day (2026-03-01). Swedish bulletins (`SE.json`) are saved again since 2026-12-16; Riksgränsen (SE-15/16) isn't assessed yet this season.
 - Training data, prepared once by separate GitHub Actions workflows (run by hand):
   - `data/mont_blanc_bra.csv`: every Mont-Blanc bulletin since March 2016 (2,201 days, 1,795 with a danger level). The answer key for the avalanche model; its label is `risk_max`, the highest danger level of the day.
   - `data/weather_history.csv`: for 12 points, hour by hour since Jan 2024, the forecast made 24 h earlier next to what actually happened (ERA5 reanalysis). Training data for the weather-correction model.

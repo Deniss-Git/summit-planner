@@ -249,3 +249,28 @@ slope_b = np.mean(2 * errors)
 ### Git / VS Code
 - `git restore <file>` has no undo: the uncommitted changes are gone.
 - After a pull moves files, the old VS Code tabs turn red (file gone). Close them with "Don't Save", or you'd write the old file back.
+
+## 2026-12-23
+
+### Reading and slicing the weather table (08)
+- `usecols` picks which columns to load. If you also set `index_col`, that column must be in `usecols`, or pandas can't find it:
+
+```python
+df = pd.read_csv("data/weather_history.csv", usecols=["time", "temp_forecast", "temp_actual"],
+                 index_col="time", parse_dates=True)
+```
+
+- `df[mask]` needs a list of True/False values (one per row). `df.loc[...]` already gives you rows, so don't put it inside `df[...]`.
+- `.loc` date slices only work properly on **sorted** dates, and they include the end day (`df.loc["2025-01-01":"2025-12-31"]` includes 31 Dec). `weather_history.csv` is sorted by point, then time, so the dates repeat 12× and aren't sorted.
+- Train/unseen split by year, no slicing needed:
+
+```python
+train = df[df.index.year < 2026]
+unseen = df[df.index.year >= 2026]
+```
+
+### Checking a model honestly (08)
+- Check the array lengths after a split (`len(xs)`). Building the "train" and "unseen" arrays from the full table gives no error, but the model has then seen the test data (data leak): the fit came out w 1.0372, b −1.3370 instead of w 1.0392, b −1.3802.
+- The raw forecast is just the line w = 1, b = 0 (actual = forecast). So the baseline is scored with the same `mse()` function.
+- RMSE = square root of MSE. It is back in the original unit (°C), so it's easier to read: MSE 7.27 °C² → RMSE ≈ 2.7 °C.
+- Bigger x values give bigger slopes: on the real data the average temp_forecast² is 92.5 (07: 11), so lr 0.05 diverges there while lr 0.01 works.
