@@ -1,23 +1,20 @@
-# Goal: create a function that derivative f and return the slope at x
+# Goal: a function that returns the slope of any function f at x
+# Check it against f(x) = (3x + 2)**2, solved by hand: f'(x) = 18x + 12
+# Expected: about -6, 12 and 48 for x = -1, 0 and 2
+x_values = [-1, 0, 2]
 
-# Solve the derivative for f(x) = (3x + 2)**2 and give the f'(x) for when x is (-1), 0, 2
-# f'(x) = 18x + 12
-values_to_derivate = [-1, 0, 2]
-h_to_try = [0.00001, 1, 1e-12, 1e-5]
-
+# The derivative solved by hand
 def f_prime(x):
-    return 18*x+12
+    return 18*x + 12
 
-# defining our f(x) example function
+# Example function
 def f(x):
     return (3*x + 2)**2
 
-# Defining the ' function
+# Numerical derivative: the slope over a tiny step h
 def derivative(f, x, h=1e-5):
-    #Returning the derivative
-    return (f(x+h)-f(x))/h
-    
-#Print out 
+    return (f(x + h) - f(x)) / h
 
-for x in values_to_derivate:
-    print(f"Python: {derivative(f,x,)} | Mine: {f_prime(x)}")
+# Compare the two
+for x in x_values:
+    print(f"Python: {derivative(f, x)} | Mine: {f_prime(x)}")
