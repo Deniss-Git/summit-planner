@@ -10,24 +10,23 @@ b = 0
 points_x, points_y = np.array([1, 2, 3, 4, 5]), np.array([3, 5, 7, 9, 11])
 training_rounds = 1000
 learning_rate = 0.05
-error = w*points_x + b - points_y
 
 # Find mse using NumPy mean
 def mse(w, b):
     error = w*points_x + b - points_y
     return np.mean(error**2)
 
-# Find slopes with a similar way
+# Returns the average slope for w and b
 def slopes(w, b):
     error = w*points_x + b - points_y
     return np.mean(2*points_x*error), np.mean(2*error)
 
 # For loop that "trains" my w and b until they become our ideal value
 for i in range(training_rounds):    
-    slope_w, slope_b = slopes(w,b)
+    slope_w, slope_b = slopes(w, b)
 
     w -= slope_w * learning_rate
     b -= slope_b * learning_rate
 
 #Print everything out
-print(f"w = {w:.4f}, b = {b:.4f}, mse = {mse(w,b):.4f}")
+print(f"w = {w:.4f}, b = {b:.4f}, mse = {mse(w, b):.4f}")
